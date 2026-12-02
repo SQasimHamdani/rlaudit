@@ -7,3 +7,4 @@ All notable changes are documented here. The format follows
 ## [Unreleased]
 ### Added
 - Project set-up, continuous integration on Linux and Windows, and the `rlaudit --version` command.
+- Three tiny environments: corridor, cliff walk and slippery grid.

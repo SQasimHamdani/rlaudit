@@ -9,7 +9,7 @@ It trains simple agents on tiny environments across many random seeds, then repo
 beats a random player, with a confidence interval instead of a single lucky number. It runs on a
 laptop CPU, with NumPy as its only dependency.
 
-> **Status: early work in progress.** The three tiny environments are being built first.
+> **Status: early work in progress.** The three tiny environments are done; the agents and the report are next.
 > `rlaudit run` is not available yet; today the command only prints its version. The roadmap below
 > says what is coming and in what order.
 
@@ -55,7 +55,7 @@ excludes zero, otherwise **not shown**, which is not the same as "equal".
 ## Roadmap
 
 - [x] Project set-up and continuous integration
-- [ ] Three tiny environments (corridor, cliff walk, slippery grid)
+- [x] Three tiny environments (corridor, cliff walk, slippery grid)
 - [ ] Random, Q-learning and SARSA agents with fixed, documented settings
 - [ ] Statistics and the report (`rlaudit run`)
 - [ ] First release
