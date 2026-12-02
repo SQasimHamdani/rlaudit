@@ -1,0 +1,9 @@
+# Changelog
+
+All notable changes are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+### Added
+- Project set-up, continuous integration on Linux and Windows, and the `rlaudit --version` command.

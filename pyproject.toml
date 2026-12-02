@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rlaudit"
+version = "0.1.0"
+description = "Statistical verdicts for reinforcement-learning agents: did it learn, or get lucky? Runs on a CPU in minutes."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Syed Qasim Hamdani" }]
+keywords = ["reinforcement-learning", "evaluation", "benchmark", "statistics", "bootstrap", "reproducibility", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/SQasimHamdani/rlaudit"
+Issues = "https://github.com/SQasimHamdani/rlaudit/issues"
+
+[project.scripts]
+rlaudit = "rlaudit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
