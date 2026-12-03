@@ -9,7 +9,7 @@ It trains simple agents on tiny environments across many random seeds, then repo
 beats a random player, with a confidence interval instead of a single lucky number. It runs on a
 laptop CPU, with NumPy as its only dependency.
 
-> **Status: early work in progress.** The environments and agents are done; the statistics and the report are next.
+> **Status: early work in progress.** The environments, agents and statistics are done; the `run` command and report are next.
 > `rlaudit run` is not available yet; today the command only prints its version. The roadmap below
 > says what is coming and in what order.
 
@@ -50,7 +50,8 @@ For each environment and agent, rlaudit will:
    scores, and compare each agent with a random player.
 
 The verdict is worded carefully: **shown** only when the 95% interval of the difference from random
-excludes zero, otherwise **not shown**, which is not the same as "equal".
+excludes zero, otherwise **not shown**, which is not the same as "equal". With fewer than 5 seeds no
+verdict is given.
 
 ## Agents and settings
 
@@ -70,7 +71,8 @@ taken. An episode that hits the step limit is treated as finished.
 - [x] Project set-up and continuous integration
 - [x] Three tiny environments (corridor, cliff walk, slippery grid)
 - [x] Random, Q-learning and SARSA agents with fixed, documented settings
-- [ ] Statistics and the report (`rlaudit run`)
+- [x] Statistics: interquartile mean, bootstrap intervals, probability of improvement, verdict
+- [ ] The audit command and report (`rlaudit run`)
 - [ ] First release
 - [ ] Bring your own agent
 - [ ] Estimate how many seeds a claimed difference needs
