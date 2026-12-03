@@ -9,7 +9,7 @@ It trains simple agents on tiny environments across many random seeds, then repo
 beats a random player, with a confidence interval instead of a single lucky number. It runs on a
 laptop CPU, with NumPy as its only dependency.
 
-> **Status: early work in progress.** The three tiny environments are done; the agents and the report are next.
+> **Status: early work in progress.** The environments and agents are done; the statistics and the report are next.
 > `rlaudit run` is not available yet; today the command only prints its version. The roadmap below
 > says what is coming and in what order.
 
@@ -52,11 +52,24 @@ For each environment and agent, rlaudit will:
 The verdict is worded carefully: **shown** only when the 95% interval of the difference from random
 excludes zero, otherwise **not shown**, which is not the same as "equal".
 
+## Agents and settings
+
+| Name | What it does |
+|---|---|
+| `random` | Picks actions uniformly at random. The baseline. |
+| `qlearning` | Tabular Q-learning. |
+| `sarsa` | Tabular SARSA. |
+
+The learners use the same settings in every environment, fixed before any results were looked at:
+learning rate `alpha = 0.1`, discount `gamma = 0.99`, exploration `epsilon = 0.1`. While training,
+ties between equal values are broken at random; during evaluation the lowest-numbered best action is
+taken. An episode that hits the step limit is treated as finished.
+
 ## Roadmap
 
 - [x] Project set-up and continuous integration
 - [x] Three tiny environments (corridor, cliff walk, slippery grid)
-- [ ] Random, Q-learning and SARSA agents with fixed, documented settings
+- [x] Random, Q-learning and SARSA agents with fixed, documented settings
 - [ ] Statistics and the report (`rlaudit run`)
 - [ ] First release
 - [ ] Bring your own agent
