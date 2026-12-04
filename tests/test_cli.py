@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from rlaudit import __version__
@@ -9,3 +11,55 @@ def test_version(capsys):
         main(["--version"])
     assert stop.value.code == 0
     assert capsys.readouterr().out.strip() == "rlaudit " + __version__ == "rlaudit 0.1.0"
+
+
+def test_list_names_environments_and_agents(capsys):
+    assert main(["list"]) == 0
+    out = capsys.readouterr().out
+    for name in ("corridor", "cliffwalk", "slipperygrid", "random", "qlearning", "sarsa"):
+        assert name in out
+
+
+def test_one_seed_runs_but_gives_no_verdict(capsys):
+    assert main(["run", "--seeds", "1", "--envs", "corridor"]) == 0
+    assert "not shown (too few seeds)" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["run", "--seeds", "0"],
+        ["run", "--seeds", "-3"],
+        ["run", "--seeds", "many"],
+        ["run", "--envs", "nope"],
+        ["run", "--agents", "nope"],
+        ["run", "--envs", ""],
+        ["nope"],
+    ],
+)
+def test_invalid_input_is_one_error_line_and_exit_64(arguments, capsys):
+    assert main(arguments) == 64
+    lines = capsys.readouterr().err.strip().splitlines()
+    assert len(lines) == 1 and lines[0].startswith("error:")
+
+
+def test_run_writes_json_and_csv_and_ignores_repeats(tmp_path, capsys):
+    json_file, csv_file = tmp_path / "a.json", tmp_path / "a.csv"
+    code = main(["run", "--seeds", "5", "--envs", "corridor,corridor", "--agents", "sarsa",
+                 "--json", str(json_file), "--csv", str(csv_file)])
+    assert code == 0
+    assert capsys.readouterr().out.count("| corridor | sarsa |") == 1
+    assert '"sarsa"' in json_file.read_text()
+    assert len(csv_file.read_text().splitlines()) == 11
+
+
+def test_an_unwritable_output_file_is_reported_before_the_run(tmp_path, capsys):
+    assert main(["run", "--json", str(tmp_path / "missing" / "a.json")]) == 64
+    captured = capsys.readouterr()
+    assert captured.err.startswith("error:") and captured.out == ""
+
+
+def test_a_small_run_is_quick(capsys):
+    started = time.perf_counter()
+    assert main(["run", "--seeds", "5", "--envs", "corridor"]) == 0
+    assert time.perf_counter() - started < 30

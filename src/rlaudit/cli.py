@@ -1,15 +1,98 @@
 """Command-line entry point."""
 import argparse
+import sys
+from pathlib import Path
 
 from . import __version__
+from .agents import AGENTS
+from .envs import ENVIRONMENTS
+from .protocol import run_audit
+from .report import render_markdown, to_csv, to_json
+
+USAGE_ERROR = 64
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(
+class _UsageError(Exception):
+    pass
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise _UsageError(message)
+
+
+def _names(known):
+    def parse(text):
+        names = [name.strip() for name in text.split(",") if name.strip()]
+        unknown = [name for name in names if name not in known]
+        if unknown or not names:
+            raise argparse.ArgumentTypeError(
+                f"unknown name {', '.join(unknown) or repr(text)}; choose from {', '.join(known)}"
+            )
+        return names
+
+    return parse
+
+
+def _seed_count(text):
+    if not text.isdigit() or int(text) < 1:
+        raise argparse.ArgumentTypeError("must be a whole number, 1 or more")
+    return int(text)
+
+
+def _parser():
+    parser = _Parser(
         prog="rlaudit",
         description="Statistical verdicts for reinforcement-learning agents: "
         "did it learn, or get lucky? Runs on a CPU.",
     )
     parser.add_argument("--version", action="version", version="%(prog)s " + __version__)
-    parser.parse_args(argv)
+    commands = parser.add_subparsers(dest="command")
+    commands.add_parser("list", help="show the environments and agents")
+    run = commands.add_parser("run", help="train, evaluate and report")
+    run.add_argument("--seeds", type=_seed_count, default=30, help="number of seeds (default 30)")
+    run.add_argument("--envs", type=_names(list(ENVIRONMENTS)), default=list(ENVIRONMENTS),
+                     help="comma-separated environments (default: all)")
+    run.add_argument("--agents", type=_names(list(AGENTS)), default=list(AGENTS),
+                     help="comma-separated agents (default: all; random is always included)")
+    run.add_argument("--json", type=Path, metavar="FILE", help="also write the full result as JSON")
+    run.add_argument("--csv", type=Path, metavar="FILE", help="also write per-seed scores as CSV")
+    return parser
+
+
+def _fail(message):
+    print(f"error: {message}", file=sys.stderr)
+    return USAGE_ERROR
+
+
+def main(argv=None):
+    parser = _parser()
+    try:
+        args = parser.parse_args(argv)
+    except _UsageError as problem:
+        return _fail(problem)
+    if args.command == "list":
+        print("environments: " + ", ".join(ENVIRONMENTS))
+        print("agents: " + ", ".join(AGENTS))
+    elif args.command == "run":
+        return _run(args)
+    else:
+        parser.print_help()
+    return 0
+
+
+def _run(args):
+    outputs = [(path, render) for path, render in ((args.json, to_json), (args.csv, to_csv)) if path]
+    # Fail before minutes of training, not after.
+    for path, _ in outputs:
+        if path.is_dir() or not path.parent.is_dir():
+            return _fail(f"cannot write {path}")
+    result = run_audit(args.envs, args.agents, args.seeds,
+                       progress=lambda message: print(message, file=sys.stderr))
+    print(render_markdown(result), end="")
+    for path, render in outputs:
+        try:
+            path.write_text(render(result), encoding="ascii", newline="\n")
+        except OSError as problem:
+            return _fail(f"cannot write {path}: {problem.strerror}")
     return 0

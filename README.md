@@ -9,9 +9,7 @@ It trains simple agents on tiny environments across many random seeds, then repo
 beats a random player, with a confidence interval instead of a single lucky number. It runs on a
 laptop CPU, with NumPy as its only dependency.
 
-> **Status: early work in progress.** The environments, agents and statistics are done; the `run` command and report are next.
-> `rlaudit run` is not available yet; today the command only prints its version. The roadmap below
-> says what is coming and in what order.
+> **Status: early.** The `rlaudit run` command works; there is no release yet.
 
 ## Vision
 
@@ -35,19 +33,31 @@ trading or any other advice, or rank agents on a leaderboard.
 git clone https://github.com/SQasimHamdani/rlaudit.git
 cd rlaudit
 pip install -e ".[dev]"
-rlaudit --version
+rlaudit run
 ```
+
+The default run (3 environments, 3 agents, 30 seeds) takes a few minutes on a CPU. For a quick
+look:
+
+```bash
+rlaudit list
+rlaudit run --seeds 5 --envs corridor
+rlaudit run --agents qlearning --json result.json --csv scores.csv
+```
+
+The report is printed as a Markdown table and progress goes to standard error. The same arguments
+give the same report with the same Python and NumPy versions. Invalid input exits with code 64.
 
 Requires Python 3.12 or newer.
 
-## How it will work
+## How it works
 
-For each environment and agent, rlaudit will:
+For each environment and agent, rlaudit:
 
-1. Train the agent for a fixed number of episodes, once per seed (30 by default).
-2. Evaluate the trained, greedy policy on separate episodes that use different random numbers.
-3. Report the mean, a robust average (interquartile mean) and a 95% bootstrap interval of those
-   scores, and compare each agent with a random player.
+1. Trains the agent for a fixed number of episodes, once per seed (30 by default).
+2. Evaluates the trained, greedy policy on separate episodes that use different random numbers.
+3. Reports the mean, a robust average (interquartile mean) and a 95% bootstrap interval of those
+   scores, and compares each agent with a random player.
 
 The verdict is worded carefully: **shown** only when the 95% interval of the difference from random
 excludes zero, otherwise **not shown**, which is not the same as "equal". With fewer than 5 seeds no
@@ -72,7 +82,7 @@ taken. An episode that hits the step limit is treated as finished.
 - [x] Three tiny environments (corridor, cliff walk, slippery grid)
 - [x] Random, Q-learning and SARSA agents with fixed, documented settings
 - [x] Statistics: interquartile mean, bootstrap intervals, probability of improvement, verdict
-- [ ] The audit command and report (`rlaudit run`)
+- [x] The audit command and report (`rlaudit run`)
 - [ ] First release
 - [ ] Bring your own agent
 - [ ] Estimate how many seeds a claimed difference needs
