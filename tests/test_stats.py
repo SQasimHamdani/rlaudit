@@ -81,8 +81,8 @@ def test_empty_or_invalid_scores_are_an_error(call):
         (-0.9, -0.1, 30, "worse than random: shown"),
         (0.0, 0.0, 30, "not shown"),
         (0.0, 0.5, 30, "not shown"),
-        (0.1, 0.9, 4, "not shown (too few seeds)"),
-        (0.1, 0.9, 5, "shown"),
+        (0.1, 0.9, 9, "not shown (too few seeds)"),
+        (0.1, 0.9, 10, "shown"),
     ],
 )
 def test_verdict_wording(low, high, seeds, words):

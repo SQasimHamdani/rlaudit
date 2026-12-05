@@ -41,7 +41,7 @@ look:
 
 ```bash
 rlaudit list
-rlaudit run --seeds 5 --envs corridor
+rlaudit run --seeds 10 --envs corridor
 rlaudit run --agents qlearning --json result.json --csv scores.csv
 ```
 
@@ -60,8 +60,13 @@ For each environment and agent, rlaudit:
    scores, and compares each agent with a random player.
 
 The verdict is worded carefully: **shown** only when the 95% interval of the difference from random
-excludes zero, otherwise **not shown**, which is not the same as "equal". With fewer than 5 seeds no
-verdict is given.
+excludes zero, otherwise **not shown**, which is not the same as "equal". With fewer than 10 seeds no
+interval or verdict is given.
+
+How far to trust a verdict: in a simulation with no real difference, a verdict still appeared about
+10% of the time with 10 seeds and 6% with 30, against an intended 5%. Each verdict stands alone,
+with no correction for multiple comparisons, and the default run makes six of them. An interval
+marked `*` has no width (for example, every seed scored the same); that is not certainty.
 
 ## Agents and settings
 

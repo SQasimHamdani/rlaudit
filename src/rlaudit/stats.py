@@ -3,7 +3,9 @@ from typing import Callable, Sequence
 
 import numpy as np
 
-MIN_SEEDS = 5
+# With no real difference, 5 seeds gave a verdict about 16% of the time in simulation, 10 seeds about
+# 10% and 30 seeds about 6%, against an intended 5%.
+MIN_SEEDS = 10
 
 
 def _scores(values: Sequence[float]) -> np.ndarray:

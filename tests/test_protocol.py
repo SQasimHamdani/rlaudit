@@ -32,7 +32,7 @@ def test_q_learning_is_shown_to_beat_random_in_the_corridor():
 
 
 def test_too_few_seeds_give_no_intervals_and_no_verdict():
-    row = run_audit(["corridor"], ["qlearning"], 4)["environments"]["corridor"]["qlearning"]
+    row = run_audit(["corridor"], ["qlearning"], 9)["environments"]["corridor"]["qlearning"]
     assert row["verdict"] == "not shown (too few seeds)"
     assert row["mean_ci"] is row["iqm_ci"] is row["difference_ci"] is None
     assert row["probability_of_improvement_ci"] is None
