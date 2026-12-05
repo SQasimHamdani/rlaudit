@@ -39,3 +39,23 @@ def test_json_records_the_settings(result):
     assert data["seeds"] == 6
     assert data["hyperparameters"]["gamma"] == 0.99
     assert data["train_episodes"] == {"corridor": 300}
+
+
+def _row(interval):
+    row = {"mean": 1.0, "mean_ci": interval, "iqm": 1.0, "iqm_ci": interval, "scores": [1.0] * 10}
+    return {"seeds": 10, "eval_episodes": 100, "environments": {"corridor": {"random": row}}}
+
+
+def test_an_interval_without_width_is_marked_and_explained():
+    text = render_markdown(_row([1.0, 1.0]))
+    assert "1.000 [1.000, 1.000]*" in text
+    assert "* every resample gave the same value" in text
+
+
+def test_an_interval_with_width_is_not_marked():
+    text = render_markdown(_row([0.5, 1.5]))
+    assert "]*" not in text and "* every resample" not in text
+
+
+def test_report_says_verdicts_are_not_corrected_for_multiple_comparisons(result):
+    assert "no correction for multiple comparisons" in render_markdown(result)

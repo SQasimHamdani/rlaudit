@@ -15,13 +15,19 @@ HEADERS = (
 LIMITS = (
     "Limits: tabular agents on toy tasks say nothing about deep reinforcement learning; "
     'a bootstrap over seeds is approximate; "not shown" means the data did not settle the question, '
-    "not that two agents are equal."
+    "not that two agents are equal. Each verdict is at 95% on its own, with no correction for "
+    "multiple comparisons, and with few seeds a verdict appears more often than that suggests."
+)
+NO_WIDTH = (
+    "* every resample gave the same value, so the interval has no width. It describes these seeds "
+    "only and is not certainty."
 )
 
 
 def _value(value: float, interval: list[float] | None) -> str:
     span = "n/a" if interval is None else f"{interval[0]:.3f}, {interval[1]:.3f}"
-    return f"{value:.3f} [{span}]"
+    mark = "*" if interval is not None and interval[0] == interval[1] else ""
+    return f"{value:.3f} [{span}]{mark}"
 
 
 def render_markdown(result: dict) -> str:
@@ -49,6 +55,8 @@ def render_markdown(result: dict) -> str:
             else:
                 cells += ["-", "-", "(baseline)"]
             lines.append("| " + " | ".join(cells) + " |")
+    if any("]*" in line for line in lines):
+        lines += ["", NO_WIDTH]
     lines += ["", LIMITS]
     return "\n".join(lines) + "\n"
 
