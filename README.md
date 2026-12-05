@@ -9,7 +9,7 @@ It trains simple agents on tiny environments across many random seeds, then repo
 beats a random player, with a confidence interval instead of a single lucky number. It runs on a
 laptop CPU, with NumPy as its only dependency.
 
-> **Status: early.** The `rlaudit run` command works; there is no release yet.
+> **Status: early.** Version 0.1.0 audits the three built-in agents on three toy environments.
 
 ## Vision
 
@@ -36,7 +36,7 @@ pip install -e ".[dev]"
 rlaudit run
 ```
 
-The default run (3 environments, 3 agents, 30 seeds) takes a few minutes on a CPU. For a quick
+The default run (3 environments, 3 agents, 30 seeds) takes about 4 to 5 minutes on a laptop CPU. For a quick
 look:
 
 ```bash
@@ -68,6 +68,29 @@ How far to trust a verdict: in a simulation with no real difference, a verdict s
 with no correction for multiple comparisons, and the default run makes six of them. An interval
 marked `*` has no width (for example, every seed scored the same); that is not certainty.
 
+## Example output
+
+The full output of `rlaudit run`, unedited. It took 275 seconds on a Windows laptop CPU with Python
+3.12; other machines will differ.
+
+rlaudit: 30 seeds, 100 evaluation episodes each. Intervals are 95% bootstrap intervals over seeds.
+
+| Environment | Agent | Mean return [95%] | IQM [95%] | Difference from random [95%] | P(beats random) [95%] | Verdict |
+|---|---|---|---|---|---|---|
+| corridor | random | 0.493 [0.478, 0.508] | 0.491 [0.471, 0.510] | - | - | (baseline) |
+| corridor | qlearning | 0.985 [0.981, 0.990] | 0.986 [0.982, 0.991] | 0.492 [0.477, 0.507] | 1.000 [1.000, 1.000]* | shown |
+| corridor | sarsa | 0.984 [0.978, 0.989] | 0.986 [0.981, 0.991] | 0.491 [0.475, 0.506] | 1.000 [1.000, 1.000]* | shown |
+| cliffwalk | random | -1076.786 [-1096.422, -1057.008] | -1074.947 [-1097.834, -1055.648] | - | - | (baseline) |
+| cliffwalk | qlearning | -13.000 [-13.000, -13.000]* | -13.000 [-13.000, -13.000]* | 1063.786 [1044.008, 1083.422] | 1.000 [1.000, 1.000]* | shown |
+| cliffwalk | sarsa | -20.667 [-29.167, -15.000] | -15.000 [-15.000, -15.000]* | 1056.120 [1036.818, 1076.086] | 1.000 [1.000, 1.000]* | shown |
+| slipperygrid | random | 0.014 [0.010, 0.018] | 0.012 [0.009, 0.016] | - | - | (baseline) |
+| slipperygrid | qlearning | 0.702 [0.670, 0.730] | 0.723 [0.691, 0.744] | 0.688 [0.655, 0.717] | 1.000 [1.000, 1.000]* | shown |
+| slipperygrid | sarsa | 0.661 [0.601, 0.705] | 0.695 [0.657, 0.724] | 0.647 [0.588, 0.691] | 0.969 [0.905, 1.000] | shown |
+
+* every resample gave the same value, so the interval has no width. It describes these seeds only and is not certainty.
+
+Limits: tabular agents on toy tasks say nothing about deep reinforcement learning; a bootstrap over seeds is approximate; "not shown" means the data did not settle the question, not that two agents are equal. Each verdict is at 95% on its own, with no correction for multiple comparisons, and with few seeds a verdict appears more often than that suggests.
+
 ## Agents and settings
 
 | Name | What it does |
@@ -88,7 +111,7 @@ taken. An episode that hits the step limit is treated as finished.
 - [x] Random, Q-learning and SARSA agents with fixed, documented settings
 - [x] Statistics: interquartile mean, bootstrap intervals, probability of improvement, verdict
 - [x] The audit command and report (`rlaudit run`)
-- [ ] First release
+- [x] First release
 - [ ] Bring your own agent
 - [ ] Estimate how many seeds a claimed difference needs
 
