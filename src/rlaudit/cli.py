@@ -81,12 +81,30 @@ def main(argv=None):
     return 0
 
 
+def _check_writable(path):
+    """Return a problem description, or None if the file can be written."""
+    if path.is_dir() or not path.parent.is_dir():
+        return f"cannot write {path}"
+    existed = path.exists()
+    try:
+        with open(path, "ab"):
+            pass
+    except OSError as problem:
+        return f"cannot write {path}: {problem.strerror}"
+    if not existed:
+        path.unlink()
+    return None
+
+
 def _run(args):
     outputs = [(path, render) for path, render in ((args.json, to_json), (args.csv, to_csv)) if path]
     # Fail before minutes of training, not after.
+    if args.json and args.csv and args.json.resolve() == args.csv.resolve():
+        return _fail("--json and --csv name the same file; use two files")
     for path, _ in outputs:
-        if path.is_dir() or not path.parent.is_dir():
-            return _fail(f"cannot write {path}")
+        problem = _check_writable(path)
+        if problem:
+            return _fail(problem)
     result = run_audit(args.envs, args.agents, args.seeds,
                        progress=lambda message: print(message, file=sys.stderr))
     print(render_markdown(result), end="")

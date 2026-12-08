@@ -63,3 +63,35 @@ def test_a_small_run_is_quick(capsys):
     started = time.perf_counter()
     assert main(["run", "--seeds", "5", "--envs", "corridor"]) == 0
     assert time.perf_counter() - started < 30
+
+
+def test_the_same_file_for_json_and_csv_is_refused_before_the_run(tmp_path, capsys):
+    target = tmp_path / "out.dat"
+    assert main(["run", "--json", str(target), "--csv", str(target)]) == 64
+    captured = capsys.readouterr()
+    assert captured.err.startswith("error:") and "same" in captured.err and captured.out == ""
+    assert not target.exists()
+
+
+def test_a_read_only_output_file_is_refused_before_the_run(tmp_path, capsys):
+    import os
+    import stat
+
+    target = tmp_path / "locked.json"
+    target.write_text("keep me")
+    os.chmod(target, stat.S_IREAD)
+    try:
+        assert main(["run", "--json", str(target)]) == 64
+    finally:
+        os.chmod(target, stat.S_IREAD | stat.S_IWRITE)
+    captured = capsys.readouterr()
+    assert captured.err.startswith("error:") and captured.out == ""
+    assert target.read_text() == "keep me"
+
+
+def test_checking_an_output_path_leaves_no_file_behind(tmp_path):
+    from rlaudit.cli import _check_writable
+
+    target = tmp_path / "new.csv"
+    assert _check_writable(target) is None
+    assert not target.exists()

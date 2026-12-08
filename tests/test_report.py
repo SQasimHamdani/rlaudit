@@ -59,3 +59,9 @@ def test_an_interval_with_width_is_not_marked():
 
 def test_report_says_verdicts_are_not_corrected_for_multiple_comparisons(result):
     assert "no correction for multiple comparisons" in render_markdown(result)
+
+
+def test_one_seed_is_not_called_seeds():
+    data = _row([1.0, 1.0])
+    data["seeds"] = 1
+    assert "1 seed," in render_markdown(data) and "1 seeds" not in render_markdown(data)
