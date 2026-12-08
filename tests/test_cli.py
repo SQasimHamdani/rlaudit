@@ -83,7 +83,7 @@ def test_a_read_only_output_file_is_refused_before_the_run(tmp_path, capsys):
     try:
         assert main(["run", "--json", str(target)]) == 64
     finally:
-        os.chmod(target, stat.S_IWRITE)
+        os.chmod(target, stat.S_IREAD | stat.S_IWRITE)
     captured = capsys.readouterr()
     assert captured.err.startswith("error:") and captured.out == ""
     assert target.read_text() == "keep me"
