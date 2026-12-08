@@ -32,7 +32,7 @@ def _value(value: float, interval: list[float] | None) -> str:
 
 def render_markdown(result: dict) -> str:
     lines = [
-        f"rlaudit: {result['seeds']} seeds, {result['eval_episodes']} evaluation episodes each. "
+        f"rlaudit: {result['seeds']} seed{'' if result['seeds'] == 1 else 's'}, {result['eval_episodes']} evaluation episodes each. "
         "Intervals are 95% bootstrap intervals over seeds.",
         "",
         "| " + " | ".join(HEADERS) + " |",
