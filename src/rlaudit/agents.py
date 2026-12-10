@@ -1,4 +1,7 @@
 """A random baseline and two tabular learners. Settings are fixed for every environment."""
+import importlib.util
+import re
+from pathlib import Path
 from typing import Callable, Protocol
 
 import numpy as np
@@ -6,6 +9,12 @@ import numpy as np
 # Chosen before looking at any results, and the same everywhere: tuning per environment would make
 # the comparison unfair.
 HYPERPARAMETERS = {"alpha": 0.1, "gamma": 0.99, "epsilon": 0.1}
+
+_NAME = re.compile(r"^[a-z][a-z0-9_-]{0,30}$")
+
+
+class AgentError(Exception):
+    """A problem with an agent file or with what a custom agent did. The message is one line."""
 
 
 class Agent(Protocol):
@@ -83,3 +92,31 @@ AGENTS: dict[str, Callable[[int, int, np.random.Generator], Agent]] = {
     "qlearning": QLearning,
     "sarsa": Sarsa,
 }
+
+
+def load_agent_file(path, taken):
+    """Run a Python file and return the ``AGENTS`` it defines: ``{name: factory}``.
+
+    ``taken`` holds names that cannot be reused. The file is executed with your permissions.
+    """
+    path = Path(path)
+    if not path.is_file():
+        raise AgentError(f"agent file not found: {path}")
+    spec = importlib.util.spec_from_file_location("rlaudit_user_agents", path)
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    except Exception as problem:  # the file is user code: report, do not crash
+        text = " ".join(f"{type(problem).__name__}: {problem}".split())[:200]
+        raise AgentError(f"cannot load {path.name}: {text}") from None
+    found = getattr(module, "AGENTS", None)
+    if not isinstance(found, dict) or not found:
+        raise AgentError(f"{path.name} must define AGENTS = {{\"name\": factory}}")
+    for name, factory in found.items():
+        if not isinstance(name, str) or not _NAME.match(name):
+            raise AgentError(f"{path.name}: agent names are lower-case letters, digits, - and _ (got {name!r})")
+        if name in taken:
+            raise AgentError(f"{path.name}: the name {name!r} is already taken")
+        if not callable(factory):
+            raise AgentError(f"{path.name}: {name!r} must be a function or class taking (n_states, n_actions, rng)")
+    return dict(found)

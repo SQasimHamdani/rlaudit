@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .agents import AGENTS
+from .agents import AGENTS, AgentError, load_agent_file
 from .envs import ENVIRONMENTS
 from .protocol import run_audit
 from .report import render_markdown, to_csv, to_json
@@ -21,13 +21,14 @@ class _Parser(argparse.ArgumentParser):
         raise _UsageError(message)
 
 
-def _names(known):
+def _names(known=None):
+    """Comma-separated names. With ``known`` they are checked now; otherwise after agent files load."""
     def parse(text):
         names = [name.strip() for name in text.split(",") if name.strip()]
-        unknown = [name for name in names if name not in known]
+        unknown = [name for name in names if known is not None and name not in known]
         if unknown or not names:
             raise argparse.ArgumentTypeError(
-                f"unknown name {', '.join(unknown) or repr(text)}; choose from {', '.join(known)}"
+                f"unknown name {', '.join(unknown) or repr(text)}; choose from {', '.join(known or [])}"
             )
         return names
 
@@ -53,8 +54,10 @@ def _parser():
     run.add_argument("--seeds", type=_seed_count, default=30, help="number of seeds (default 30)")
     run.add_argument("--envs", type=_names(list(ENVIRONMENTS)), default=list(ENVIRONMENTS),
                      help="comma-separated environments (default: all)")
-    run.add_argument("--agents", type=_names(list(AGENTS)), default=list(AGENTS),
+    run.add_argument("--agents", type=_names(), default=None,
                      help="comma-separated agents (default: all; random is always included)")
+    run.add_argument("--agent-file", type=Path, action="append", default=[], metavar="FILE",
+                     help="add the agents a Python file defines in AGENTS (the file is run: trust it)")
     run.add_argument("--json", type=Path, metavar="FILE", help="also write the full result as JSON")
     run.add_argument("--csv", type=Path, metavar="FILE", help="also write per-seed scores as CSV")
     return parser
@@ -110,8 +113,22 @@ def _run(args):
         problem = _check_writable(path)
         if problem:
             return _fail(problem)
-    result = run_audit(args.envs, args.agents, args.seeds,
-                       progress=lambda message: print(message, file=sys.stderr))
+    registry = dict(AGENTS)
+    try:
+        for path in args.agent_file:
+            registry.update(load_agent_file(path, taken=set(registry)))
+    except AgentError as problem:
+        return _fail(problem)
+    chosen = args.agents or list(registry)
+    unknown = [name for name in chosen if name not in registry]
+    if unknown:
+        return _fail(f"unknown agent {', '.join(unknown)}; choose from {', '.join(registry)}")
+    try:
+        result = run_audit(args.envs, chosen, args.seeds, registry=registry,
+                           progress=lambda message: print(message, file=sys.stderr))
+    except AgentError as problem:
+        _fail(problem)
+        return 1
     print(render_markdown(result), end="")
     for path, render in outputs:
         try:

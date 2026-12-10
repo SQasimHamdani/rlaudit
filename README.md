@@ -48,6 +48,26 @@ rlaudit run --agents qlearning --json result.json --csv scores.csv
 The report is printed as a Markdown table and progress goes to standard error. The same arguments
 give the same report with the same Python and NumPy versions. Invalid input exits with code 64.
 
+## Your own agent
+
+Write a Python file that defines `AGENTS = {"name": factory}`. A factory is called as
+`factory(n_states, n_actions, rng)` and returns an object with `act(state, greedy=False)`, which must
+return a whole number from 0 to `n_actions - 1`, and `update(state, action, reward, next_state,
+next_action, done)`. See [examples/optimistic_q.py](examples/optimistic_q.py).
+
+```bash
+rlaudit run --agent-file examples/optimistic_q.py --agents optimisticq --envs corridor
+```
+
+Your agent is compared with the same random baseline, on the same seeds, in the same way. Things to know:
+
+- The file is run with your permissions. Only load code you trust.
+- Names are lower-case letters, digits, `-` and `_`, and cannot reuse a built-in name.
+- Use only the `rng` you are given if you want the same report every time.
+- `greedy=True` is used for evaluation and should not explore.
+- The fixed settings above apply to the built-in agents only. The report says so when a file is used.
+- A crash or an invalid action ends the run with one error line and exit code 1.
+
 Requires Python 3.12 or newer.
 
 ## How it works
@@ -112,7 +132,7 @@ taken. An episode that hits the step limit is treated as finished.
 - [x] Statistics: interquartile mean, bootstrap intervals, probability of improvement, verdict
 - [x] The audit command and report (`rlaudit run`)
 - [x] First release
-- [ ] Bring your own agent
+- [x] Bring your own agent
 - [ ] Estimate how many seeds a claimed difference needs
 
 ## Limits
