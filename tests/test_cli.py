@@ -95,3 +95,12 @@ def test_checking_an_output_path_leaves_no_file_behind(tmp_path):
     target = tmp_path / "new.csv"
     assert _check_writable(target) is None
     assert not target.exists()
+
+
+@pytest.mark.parametrize("flag", ["--envs", "--agents", "--seeds"])
+def test_text_typed_by_the_user_is_not_echoed_raw(flag, capsys):
+    assert main(["run", flag, "a\x1b[2Jb\u00fc\u202e"]) == 64
+    err = capsys.readouterr().err
+    assert all(" " <= ch <= "~" or ch == "\n" for ch in err)
+    if flag != "--seeds":  # the seed message does not repeat the input
+        assert "2J" in err

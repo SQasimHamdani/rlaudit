@@ -60,8 +60,13 @@ def _parser():
     return parser
 
 
+def _plain(text):
+    """Printable ASCII only: control codes and look-alike letters typed by the user are shown escaped."""
+    return "".join(ch if " " <= ch <= "~" else ascii(ch)[1:-1] for ch in str(text))
+
+
 def _fail(message):
-    print(f"error: {message}", file=sys.stderr)
+    print(f"error: {_plain(message)}", file=sys.stderr)
     return USAGE_ERROR
 
 
