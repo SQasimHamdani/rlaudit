@@ -62,7 +62,11 @@ def run_seed(env_name: str, agent_name: str, seed: int, eval_episodes: int = EVA
     """Mean return of the trained, greedy policy over ``eval_episodes`` fresh episodes."""
     agent = train(env_name, agent_name, seed, registry)
     env = ENVIRONMENTS[env_name]()
-    env_rng, agent.rng = _streams(seed, 1)
+    env_rng, eval_rng = _streams(seed, 1)
+    try:
+        agent.rng = eval_rng  # a fresh stream for evaluation; agents that forbid this keep their own
+    except AttributeError:
+        pass
     returns = [_episode(env, env_rng, agent, training=False) for _ in range(eval_episodes)]
     return float(np.mean(returns))
 

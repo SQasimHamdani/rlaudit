@@ -1,6 +1,7 @@
 """A random baseline and two tabular learners. Settings are fixed for every environment."""
 import importlib.util
 import re
+import sys
 from pathlib import Path
 from typing import Callable, Protocol
 
@@ -104,11 +105,15 @@ def load_agent_file(path, taken):
         raise AgentError(f"agent file not found: {path}")
     spec = importlib.util.spec_from_file_location("rlaudit_user_agents", path)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module  # dataclasses and pickling look the module up by name
+    sys.path.insert(0, str(path.resolve().parent))  # so the file can import helpers next to it
     try:
         spec.loader.exec_module(module)
     except Exception as problem:  # the file is user code: report, do not crash
         text = " ".join(f"{type(problem).__name__}: {problem}".split())[:200]
         raise AgentError(f"cannot load {path.name}: {text}") from None
+    finally:
+        sys.path.remove(str(path.resolve().parent))
     found = getattr(module, "AGENTS", None)
     if not isinstance(found, dict) or not found:
         raise AgentError(f"{path.name} must define AGENTS = {{\"name\": factory}}")
