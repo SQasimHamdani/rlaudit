@@ -3,6 +3,8 @@ import csv
 import io
 import json
 
+from .stats import MIN_SEEDS
+
 HEADERS = (
     "Environment",
     "Agent",
@@ -31,9 +33,17 @@ def _value(value: float, interval: list[float] | None) -> str:
 
 
 def render_markdown(result: dict) -> str:
+    has_intervals = any(
+        row["mean_ci"] is not None for rows in result["environments"].values() for row in rows.values()
+    )
+    intervals = (
+        "Intervals are 95% bootstrap intervals over seeds."
+        if has_intervals
+        else f"Too few seeds for intervals (at least {MIN_SEEDS} are needed), so they show n/a."
+    )
     lines = [
         f"rlaudit: {result['seeds']} seed{'' if result['seeds'] == 1 else 's'}, {result['eval_episodes']} evaluation episodes each. "
-        "Intervals are 95% bootstrap intervals over seeds.",
+        + intervals,
         "",
         "| " + " | ".join(HEADERS) + " |",
         "|" + "---|" * len(HEADERS),

@@ -65,3 +65,15 @@ def test_one_seed_is_not_called_seeds():
     data = _row([1.0, 1.0])
     data["seeds"] = 1
     assert "1 seed," in render_markdown(data) and "1 seeds" not in render_markdown(data)
+
+
+def test_the_header_does_not_promise_intervals_that_are_not_there():
+    data = _row(None)
+    data["seeds"] = 3
+    text = render_markdown(data)
+    assert "Intervals are 95%" not in text.splitlines()[0]
+    assert "too few seeds" in text.splitlines()[0].lower()
+
+
+def test_the_header_still_describes_intervals_when_they_exist():
+    assert "Intervals are 95%" in render_markdown(_row([0.5, 1.5])).splitlines()[0]
