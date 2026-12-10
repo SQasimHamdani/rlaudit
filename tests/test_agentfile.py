@@ -109,3 +109,51 @@ def test_the_shipped_example_runs(capsys):
     assert main(["run", "--seeds", "2", "--envs", "corridor", "--agent-file", str(example),
                  "--agents", "optimisticq"]) == 0
     assert "| corridor | optimisticq |" in capsys.readouterr().out
+
+
+def test_an_agent_file_can_import_a_helper_next_to_it_and_use_a_dataclass(tmp_path, capsys):
+    (tmp_path / "agent_helper.py").write_text("ACTION = 1\n")
+    path = write(tmp_path, '''
+from dataclasses import dataclass
+import agent_helper
+
+@dataclass
+class Fixed:
+    n_states: int
+    n_actions: int
+    rng: object
+    def act(self, state, greedy=False):
+        return agent_helper.ACTION
+    def update(self, *args):
+        pass
+
+AGENTS = {"fixed": Fixed}
+''')
+    assert main(["run", "--seeds", "2", "--envs", "corridor", "--agent-file", str(path),
+                 "--agents", "fixed"]) == 0
+    assert "| corridor | fixed |" in capsys.readouterr().out
+
+
+def test_loading_a_file_leaves_the_import_path_alone(tmp_path):
+    import sys
+
+    before = list(sys.path)
+    load_agent_file(write(tmp_path, GOOD), taken=set(AGENTS))
+    assert sys.path == before
+
+
+def test_an_agent_that_does_not_allow_setting_rng_still_runs(tmp_path, capsys):
+    path = write(tmp_path, '''
+class Slotted:
+    __slots__ = ("n",)
+    def __init__(self, n_states, n_actions, rng):
+        self.n = n_actions
+    def act(self, state, greedy=False):
+        return 0
+    def update(self, *args):
+        pass
+
+AGENTS = {"slotted": Slotted}
+''')
+    assert main(["run", "--seeds", "2", "--envs", "corridor", "--agent-file", str(path),
+                 "--agents", "slotted"]) == 0
