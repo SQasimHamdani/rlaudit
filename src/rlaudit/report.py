@@ -20,6 +20,10 @@ LIMITS = (
     "not that two agents are equal. Each verdict is at 95% on its own, with no correction for "
     "multiple comparisons, and with few seeds a verdict appears more often than that suggests."
 )
+CUSTOM = (
+    "Agents loaded from a file ({names}) use settings that rlaudit did not choose or check; "
+    "the fixed settings above apply to the built-in agents only."
+)
 NO_WIDTH = (
     "* every resample gave the same value, so the interval has no width. It describes these seeds "
     "only and is not certainty."
@@ -68,6 +72,8 @@ def render_markdown(result: dict) -> str:
     if any("]*" in line for line in lines):
         lines += ["", NO_WIDTH]
     lines += ["", LIMITS]
+    if result.get("custom_agents"):
+        lines += ["", CUSTOM.format(names=", ".join(result["custom_agents"]))]
     return "\n".join(lines) + "\n"
 
 
