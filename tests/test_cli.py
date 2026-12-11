@@ -10,7 +10,7 @@ def test_version(capsys):
     with pytest.raises(SystemExit) as stop:
         main(["--version"])
     assert stop.value.code == 0
-    assert capsys.readouterr().out.strip() == "rlaudit " + __version__ == "rlaudit 0.1.0"
+    assert capsys.readouterr().out.strip() == "rlaudit " + __version__ == "rlaudit 0.2.0"
 
 
 def test_list_names_environments_and_agents(capsys):

@@ -9,7 +9,7 @@ It trains simple agents on tiny environments across many random seeds, then repo
 beats a random player, with a confidence interval instead of a single lucky number. It runs on a
 laptop CPU, with NumPy as its only dependency.
 
-> **Status: early.** Version 0.1.0 audits the three built-in agents on three toy environments.
+> **Status: early.** Version 0.2.0 audits the three built-in agents, or your own, on three toy environments.
 
 ## Vision
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rlaudit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Statistical verdicts for reinforcement-learning agents: did it learn, or get lucky? Runs on a CPU in minutes."
 readme = "README.md"
 requires-python = ">=3.12"
