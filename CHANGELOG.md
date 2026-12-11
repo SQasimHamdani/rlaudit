@@ -6,6 +6,18 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+### Added
+- `--agent-file` audits your own agent from a Python file, against the same random baseline and seeds.
+  An example is in `examples/`. Invalid actions and crashes in an agent give one error line (#17, #19).
+
+### Fixed
+- `--json` and `--csv` naming the same file is refused, and output files are checked before the run
+  instead of after (#13).
+- Typed text echoed in error messages is escaped, so control codes cannot reach the terminal (#15).
+- The header no longer promises 95% intervals when too few seeds were run to show any (#15).
+- "1 seed" instead of "1 seeds" (#13).
+
 ## [0.1.0] - 2026-12-05
 ### Added
 - Project set-up, continuous integration on Linux and Windows, and the `rlaudit --version` command.
