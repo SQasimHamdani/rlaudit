@@ -70,6 +70,28 @@ Your agent is compared with the same random baseline, on the same seeds, in the 
 
 Requires Python 3.12 or newer.
 
+## How many seeds do I need?
+
+If you expect one agent to beat another by some amount, `budget` estimates how many seeds it takes to
+show it:
+
+```bash
+rlaudit budget --agents qlearning,sarsa --difference 0.02 --envs corridor,slipperygrid
+```
+
+It trains both agents on a small pilot (10 seeds by default, not the seeds `run` uses), measures how
+much their difference varies from seed to seed, and estimates the number of seeds that give an 80%
+chance that a 95% interval of the difference excludes zero:
+
+| Environment | Pilot difference | Pilot spread (sd) | Seeds needed | Range [95%] |
+|---|---|---|---|---|
+| corridor | -0.001 | 0.003 | 10 | 10 to 10 |
+| slipperygrid | 0.019 | 0.067 | 88 | 32 to 137 |
+
+The range is wide because ten seeds only give a rough idea of the spread. This is a normal
+approximation, not a promise, and `rlaudit run` itself compares agents with random only, not with each
+other.
+
 ## How it works
 
 For each environment and agent, rlaudit:
@@ -133,7 +155,7 @@ taken. An episode that hits the step limit is treated as finished.
 - [x] The audit command and report (`rlaudit run`)
 - [x] First release
 - [x] Bring your own agent
-- [ ] Estimate how many seeds a claimed difference needs
+- [x] Estimate how many seeds a claimed difference needs
 
 ## Limits
 

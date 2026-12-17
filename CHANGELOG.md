@@ -5,6 +5,9 @@ All notable changes are documented here. The format follows
 [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- `rlaudit budget` estimates how many seeds are needed to show a claimed difference between two agents,
+  from a small pilot, with a range.
 
 ## [0.2.0] - 2026-12-12
 ### Added
