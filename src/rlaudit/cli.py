@@ -1,13 +1,16 @@
 """Command-line entry point."""
 import argparse
+import math
 import sys
 from pathlib import Path
 
 from . import __version__
 from .agents import AGENTS, AgentError, load_agent_file
+from .budget import render_budget, run_budget
 from .envs import ENVIRONMENTS
 from .protocol import run_audit
 from .report import render_markdown, to_csv, to_json
+from .stats import MIN_SEEDS
 
 USAGE_ERROR = 64
 
@@ -41,6 +44,22 @@ def _seed_count(text):
     return int(text)
 
 
+def _difference(text):
+    try:
+        value = float(text)
+    except ValueError:
+        value = 0.0
+    if not (math.isfinite(value) and value > 0):
+        raise argparse.ArgumentTypeError("must be a number greater than 0")
+    return value
+
+
+def _pilot(text):
+    if not text.isdigit() or int(text) < MIN_SEEDS:
+        raise argparse.ArgumentTypeError(f"must be a whole number, {MIN_SEEDS} or more")
+    return int(text)
+
+
 def _parser():
     parser = _Parser(
         prog="rlaudit",
@@ -60,6 +79,16 @@ def _parser():
                      help="add the agents a Python file defines in AGENTS (the file is run: trust it)")
     run.add_argument("--json", type=Path, metavar="FILE", help="also write the full result as JSON")
     run.add_argument("--csv", type=Path, metavar="FILE", help="also write per-seed scores as CSV")
+    budget = commands.add_parser("budget", help="estimate the seeds needed to show a difference")
+    budget.add_argument("--agents", type=_names(), required=True, help="two agents to compare, as A,B")
+    budget.add_argument("--difference", type=_difference, required=True,
+                        help="claimed gap in mean return, in the environment's units")
+    budget.add_argument("--envs", type=_names(list(ENVIRONMENTS)), default=list(ENVIRONMENTS),
+                        help="comma-separated environments (default: all)")
+    budget.add_argument("--pilot", type=_pilot, default=MIN_SEEDS,
+                        help=f"pilot seeds (default {MIN_SEEDS})")
+    budget.add_argument("--agent-file", type=Path, action="append", default=[], metavar="FILE",
+                        help="add the agents a Python file defines in AGENTS (the file is run: trust it)")
     return parser
 
 
@@ -84,6 +113,8 @@ def main(argv=None):
         print("agents: " + ", ".join(AGENTS))
     elif args.command == "run":
         return _run(args)
+    elif args.command == "budget":
+        return _budget(args)
     else:
         parser.print_help()
     return 0
@@ -104,6 +135,34 @@ def _check_writable(path):
     return None
 
 
+def _registry(agent_files):
+    registry = dict(AGENTS)
+    for path in agent_files:
+        registry.update(load_agent_file(path, taken=set(registry)))
+    return registry
+
+
+def _budget(args):
+    try:
+        registry = _registry(args.agent_file)
+    except AgentError as problem:
+        return _fail(problem)
+    if len(args.agents) != 2 or args.agents[0] == args.agents[1]:
+        return _fail("--agents needs two different agents, as A,B")
+    unknown = [name for name in args.agents if name not in registry]
+    if unknown:
+        return _fail(f"unknown agent {', '.join(unknown)}; choose from {', '.join(registry)}")
+    first, second = args.agents
+    try:
+        rows = run_budget(args.envs, first, second, args.difference, args.pilot, registry,
+                          progress=lambda message: print(message, file=sys.stderr))
+    except AgentError as problem:
+        _fail(problem)
+        return 1
+    print(render_budget(rows, first, second, args.difference, args.pilot), end="")
+    return 0
+
+
 def _run(args):
     outputs = [(path, render) for path, render in ((args.json, to_json), (args.csv, to_csv)) if path]
     # Fail before minutes of training, not after.
@@ -113,10 +172,8 @@ def _run(args):
         problem = _check_writable(path)
         if problem:
             return _fail(problem)
-    registry = dict(AGENTS)
     try:
-        for path in args.agent_file:
-            registry.update(load_agent_file(path, taken=set(registry)))
+        registry = _registry(args.agent_file)
     except AgentError as problem:
         return _fail(problem)
     chosen = args.agents or list(registry)
