@@ -5,6 +5,9 @@ All notable changes are documented here. The format follows
 [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Fixed
+- The `budget` range was labelled 95% but covered the true seed count about 80% of the time in simulation; it is now
+  called a likely range and the limit is stated.
 ### Added
 - `rlaudit budget` estimates how many seeds are needed to show a claimed difference between two agents,
   from a small pilot, with a range.

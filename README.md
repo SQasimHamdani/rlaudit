@@ -83,13 +83,14 @@ It trains both agents on a small pilot (10 seeds by default, not the seeds `run`
 much their difference varies from seed to seed, and estimates the number of seeds that give an 80%
 chance that a 95% interval of the difference excludes zero:
 
-| Environment | Pilot difference | Pilot spread (sd) | Seeds needed | Range [95%] |
+| Environment | Pilot difference | Pilot spread (sd) | Seeds needed | Likely range |
 |---|---|---|---|---|
 | corridor | -0.001 | 0.003 | 10 | 10 to 10 |
 | slipperygrid | 0.019 | 0.067 | 88 | 32 to 137 |
 
-The range is wide because ten seeds only give a rough idea of the spread. This is a normal
-approximation, not a promise, and `rlaudit run` itself compares agents with random only, not with each
+The range is wide because ten seeds only give a rough idea of the spread, and it is not a 95% interval:
+in a simulation with 10 pilot seeds it held the true number about 80% of the time (the estimate itself
+gave about 80% power, as intended). This is a normal approximation, not a promise, and `rlaudit run` itself compares agents with random only, not with each
 other.
 
 ## How it works
