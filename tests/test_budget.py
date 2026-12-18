@@ -44,3 +44,10 @@ def test_bad_budget_arguments_are_refused_before_training(extra, capsys):
 
 def test_a_tiny_difference_does_not_overflow():
     assert seed_budget([1.0, -1.0] * 5, 1e-300)["seeds"] == 1_000_000_000
+
+
+def test_the_range_is_not_called_a_95_percent_interval():
+    from rlaudit.budget import render_budget
+
+    text = render_budget({"corridor": seed_budget([1.0, -1.0] * 5, 0.5)}, "a", "b", 0.5, 10)
+    assert "Likely range" in text and "Range [95%]" not in text

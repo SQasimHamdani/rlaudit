@@ -51,7 +51,7 @@ def render_budget(environments: dict, first: str, second: str, difference: float
         f"rlaudit budget: {first} minus {second}, claimed difference {difference:g}, {pilot} pilot seeds.",
         "Seeds needed for an 80% chance that a 95% interval excludes zero.",
         "",
-        "| Environment | Pilot difference | Pilot spread (sd) | Seeds needed | Range [95%] |",
+        "| Environment | Pilot difference | Pilot spread (sd) | Seeds needed | Likely range |",
         "|---|---|---|---|---|",
     ]
     for env_name, row in environments.items():
@@ -62,7 +62,7 @@ def render_budget(environments: dict, first: str, second: str, difference: float
         lines.append(f"| {env_name} | {row['observed']:.3f} | {row['spread']:.3f} | {seeds} | {span} |")
     lines += [
         "",
-        "Limits: a rough estimate (normal approximation) from a small pilot. The difference is in each "
+        "Limits: a rough estimate (normal approximation) from a small pilot. In a simulation the range held the true number about 80% of the time with 10 pilot seeds, so it is not a 95% interval. The difference is in each "
         "environment's own return units, so one value rarely suits every environment. Skewed scores can "
         f"need more seeds than shown. {MIN_SEEDS} is the fewest rlaudit gives a verdict on. "
         "`rlaudit run` compares each agent with random only, not these two with each other.",
