@@ -7,6 +7,7 @@ from pathlib import Path
 from . import __version__
 from .agents import AGENTS, AgentError, load_agent_file
 from .budget import render_budget, run_budget
+from .compare import render_compare, run_compare
 from .envs import ENVIRONMENTS
 from .protocol import run_audit
 from .report import render_markdown, to_csv, to_json
@@ -79,6 +80,14 @@ def _parser():
                      help="add the agents a Python file defines in AGENTS (the file is run: trust it)")
     run.add_argument("--json", type=Path, metavar="FILE", help="also write the full result as JSON")
     run.add_argument("--csv", type=Path, metavar="FILE", help="also write per-seed scores as CSV")
+    compare = commands.add_parser("compare", help="compare two agents with each other on the same seeds")
+    compare.add_argument("--agents", type=_names(), required=True, help="two agents to compare, as A,B")
+    compare.add_argument("--seeds", type=_seed_count, default=30, help="number of seeds (default 30)")
+    compare.add_argument("--envs", type=_names(list(ENVIRONMENTS)), default=list(ENVIRONMENTS),
+                         help="comma-separated environments (default: all)")
+    compare.add_argument("--agent-file", type=Path, action="append", default=[], metavar="FILE",
+                         help="add the agents a Python file defines in AGENTS (the file is run: trust it)")
+    compare.add_argument("--json", type=Path, metavar="FILE", help="also write the full result as JSON")
     budget = commands.add_parser("budget", help="estimate the seeds needed to show a difference")
     budget.add_argument("--agents", type=_names(), required=True, help="two agents to compare, as A,B")
     budget.add_argument("--difference", type=_difference, required=True,
@@ -113,6 +122,8 @@ def main(argv=None):
         print("agents: " + ", ".join(AGENTS))
     elif args.command == "run":
         return _run(args)
+    elif args.command == "compare":
+        return _compare(args)
     elif args.command == "budget":
         return _budget(args)
     else:
@@ -142,7 +153,8 @@ def _registry(agent_files):
     return registry
 
 
-def _budget(args):
+def _two_agents(args):
+    """Return (registry, first, second), or an exit code when the two agents are not usable."""
     try:
         registry = _registry(args.agent_file)
     except AgentError as problem:
@@ -152,7 +164,38 @@ def _budget(args):
     unknown = [name for name in args.agents if name not in registry]
     if unknown:
         return _fail(f"unknown agent {', '.join(unknown)}; choose from {', '.join(registry)}")
-    first, second = args.agents
+    return registry, args.agents[0], args.agents[1]
+
+
+def _compare(args):
+    if args.json:
+        problem = _check_writable(args.json)
+        if problem:
+            return _fail(problem)
+    chosen = _two_agents(args)
+    if isinstance(chosen, int):
+        return chosen
+    registry, first, second = chosen
+    try:
+        result = run_compare(args.envs, first, second, args.seeds, registry=registry,
+                             progress=lambda message: print(message, file=sys.stderr))
+    except AgentError as problem:
+        _fail(problem)
+        return 1
+    print(render_compare(result), end="")
+    if args.json:
+        try:
+            args.json.write_text(to_json(result), encoding="ascii", newline="\n")
+        except OSError as problem:
+            return _fail(f"cannot write {args.json}: {problem.strerror}")
+    return 0
+
+
+def _budget(args):
+    chosen = _two_agents(args)
+    if isinstance(chosen, int):
+        return chosen
+    registry, first, second = chosen
     try:
         rows = run_budget(args.envs, first, second, args.difference, args.pilot, registry,
                           progress=lambda message: print(message, file=sys.stderr))
