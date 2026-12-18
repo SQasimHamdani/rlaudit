@@ -5,6 +5,8 @@ All notable changes are documented here. The format follows
 [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-19
 ### Fixed
 - The `budget` range was labelled 95% but covered the true seed count about 80% of the time in simulation; it is now
   called a likely range and the limit is stated.
