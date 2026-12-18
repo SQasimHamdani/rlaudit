@@ -65,6 +65,6 @@ def render_budget(environments: dict, first: str, second: str, difference: float
         "Limits: a rough estimate (normal approximation) from a small pilot. In a simulation the range held the true number about 80% of the time with 10 pilot seeds, so it is not a 95% interval. The difference is in each "
         "environment's own return units, so one value rarely suits every environment. Skewed scores can "
         f"need more seeds than shown. {MIN_SEEDS} is the fewest rlaudit gives a verdict on. "
-        "`rlaudit run` compares each agent with random only, not these two with each other.",
+        "`rlaudit compare` tests these two agents against each other.",
     ]
     return "\n".join(lines) + "\n"

@@ -70,6 +70,30 @@ Your agent is compared with the same random baseline, on the same seeds, in the 
 
 Requires Python 3.12 or newer.
 
+## Is one agent better than another?
+
+`run` compares each agent with a random player. To compare two agents with each other, on the same
+seeds:
+
+```bash
+rlaudit compare --agents qlearning,sarsa --seeds 30
+```
+
+Both agents are trained on seeds 0 to 29 of each environment, and the scores are compared seed by seed.
+The verdict names the better agent only when the 95% interval of the difference excludes zero. The full
+output, unedited (it took 7 minutes 37 seconds on a Windows laptop CPU with Python 3.12):
+
+| Environment | qlearning mean | sarsa mean | Difference [95%] | P(qlearning beats sarsa) [95%] | Verdict |
+|---|---|---|---|---|---|
+| corridor | 0.985 | 0.984 | 0.002 [0.000, 0.005] | 0.520 [0.500, 0.567] | not shown |
+| cliffwalk | -13.000 | -20.667 | 7.667 [2.000, 16.167] | 1.000 [1.000, 1.000]* | qlearning better: shown |
+| slipperygrid | 0.702 | 0.661 | 0.041 [-0.013, 0.108] | 0.597 [0.476, 0.715] | not shown |
+
+"Not shown" is not "equal": on the slippery grid the data simply did not settle it with 30 seeds
+(`rlaudit budget` estimates how many it would take). The `*` marks an interval with no width.
+`--agent-file` works here too, so you can compare your own agent with a built-in one. `--json FILE`
+saves the full result.
+
 ## How many seeds do I need?
 
 If you expect one agent to beat another by some amount, `budget` estimates how many seeds it takes to
@@ -90,8 +114,7 @@ chance that a 95% interval of the difference excludes zero:
 
 The range is wide because ten seeds only give a rough idea of the spread, and it is not a 95% interval:
 in a simulation with 10 pilot seeds it held the true number about 80% of the time (the estimate itself
-gave about 80% power, as intended). This is a normal approximation, not a promise, and `rlaudit run` itself compares agents with random only, not with each
-other.
+gave about 80% power, as intended). This is a normal approximation, not a promise. Test the two agents against each other with `rlaudit compare`.
 
 ## How it works
 
@@ -156,6 +179,7 @@ taken. An episode that hits the step limit is treated as finished.
 - [x] The audit command and report (`rlaudit run`)
 - [x] First release
 - [x] Bring your own agent
+- [x] Compare two agents with each other
 - [x] Estimate how many seeds a claimed difference needs
 
 ## Limits
