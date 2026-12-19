@@ -5,6 +5,8 @@ All notable changes are documented here. The format follows
 [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.4.0] - 2026-12-20
 ### Added
 - `rlaudit compare` tests two agents against each other on the same seeds, with a paired interval and a verdict
   that names the better agent only when the interval excludes zero.
