@@ -1,6 +1,7 @@
 """Command-line entry point."""
 import argparse
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -29,6 +30,8 @@ def _names(known=None):
     """Comma-separated names. With ``known`` they are checked now; otherwise after agent files load."""
     def parse(text):
         names = [name.strip() for name in text.split(",") if name.strip()]
+        if not names and known is None:
+            raise argparse.ArgumentTypeError("give at least one agent name, separated by commas")
         unknown = [name for name in names if known is not None and name not in known]
         if unknown or not names:
             raise argparse.ArgumentTypeError(
@@ -146,6 +149,22 @@ def _check_writable(path):
     return None
 
 
+def _same_file(first, second):
+    try:
+        return os.path.samefile(first, second)
+    except OSError:  # one of them does not exist (yet), so it cannot be the same file
+        return False
+
+
+def _refuse_agent_files(outputs, agent_files):
+    """Return a problem description if an output file is one of the agent files, which would erase it."""
+    for path in outputs:
+        for agent_file in agent_files:
+            if _same_file(path, agent_file):
+                return f"cannot write {path}: it is one of the agent files you are running, and the results would erase it"
+    return None
+
+
 def _registry(agent_files):
     registry = dict(AGENTS)
     for path in agent_files:
@@ -169,7 +188,7 @@ def _two_agents(args):
 
 def _compare(args):
     if args.json:
-        problem = _check_writable(args.json)
+        problem = _refuse_agent_files([args.json], args.agent_file) or _check_writable(args.json)
         if problem:
             return _fail(problem)
     chosen = _two_agents(args)
@@ -211,6 +230,9 @@ def _run(args):
     # Fail before minutes of training, not after.
     if args.json and args.csv and args.json.resolve() == args.csv.resolve():
         return _fail("--json and --csv name the same file; use two files")
+    problem = _refuse_agent_files([path for path, _ in outputs], args.agent_file)
+    if problem:
+        return _fail(problem)
     for path, _ in outputs:
         problem = _check_writable(path)
         if problem:

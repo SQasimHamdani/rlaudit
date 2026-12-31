@@ -6,6 +6,13 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-31
+### Fixed
+- `rlaudit run --json FILE` (or `--csv FILE`, or `compare --json FILE`) with FILE being one of the `--agent-file`
+  files replaced your agent's source with the results after the whole training run, and reported success. It is now
+  refused before anything runs, however the path is spelled.
+- `--agents ,` said `choose from ` followed by nothing; it now asks for at least one agent name.
+
 ## [0.4.0] - 2026-12-20
 ### Added
 - `rlaudit compare` tests two agents against each other on the same seeds, with a paired interval and a verdict
