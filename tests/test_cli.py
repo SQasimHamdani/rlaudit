@@ -10,7 +10,7 @@ def test_version(capsys):
     with pytest.raises(SystemExit) as stop:
         main(["--version"])
     assert stop.value.code == 0
-    assert capsys.readouterr().out.strip() == "rlaudit " + __version__ == "rlaudit 0.4.0"
+    assert capsys.readouterr().out.strip() == "rlaudit " + __version__ == "rlaudit 0.4.1"
 
 
 def test_list_names_environments_and_agents(capsys):
@@ -104,3 +104,10 @@ def test_text_typed_by_the_user_is_not_echoed_raw(flag, capsys):
     assert all(" " <= ch <= "~" or ch == "\n" for ch in err)
     if flag != "--seeds":  # the seed message does not repeat the input
         assert "2J" in err
+
+
+@pytest.mark.parametrize("command", ["run", "compare", "budget"])
+def test_a_list_of_only_commas_says_what_to_do(command, capsys):
+    assert main([command, "--agents", ",,"]) == 64
+    err = capsys.readouterr().err
+    assert err.startswith("error:") and "at least one agent" in err and "unknown name" not in err

@@ -157,3 +157,25 @@ AGENTS = {"slotted": Slotted}
 ''')
     assert main(["run", "--seeds", "2", "--envs", "corridor", "--agent-file", str(path),
                  "--agents", "slotted"]) == 0
+
+
+@pytest.mark.parametrize("command, flag", [("run", "--json"), ("run", "--csv"), ("compare", "--json")])
+def test_an_output_file_that_is_the_agent_file_is_refused_before_the_run(tmp_path, capsys, command, flag):
+    mine = write(tmp_path, GOOD)
+    # spelled differently on purpose: the check has to compare files, not text
+    same = tmp_path / "." / "mine.py"
+    arguments = [command, "--agent-file", str(mine), flag, str(same), "--envs", "corridor", "--seeds", "5"]
+    arguments += ["--agents", "stay,random" if command == "compare" else "stay"]
+    assert main(arguments) == 64
+    captured = capsys.readouterr()
+    assert captured.err.startswith("error:") and "agent file" in captured.err
+    assert captured.out == "" and "running stay on" not in captured.err and "running random on" not in captured.err
+    assert mine.read_text() == GOOD
+
+
+def test_other_output_files_next_to_an_agent_file_still_work(tmp_path, capsys):
+    mine = write(tmp_path, GOOD)
+    result = tmp_path / "result.json"
+    assert main(["run", "--agent-file", str(mine), "--agents", "stay", "--envs", "corridor",
+                 "--seeds", "5", "--json", str(result)]) == 0
+    assert '"stay"' in result.read_text() and mine.read_text() == GOOD
